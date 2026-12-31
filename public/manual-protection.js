@@ -1,0 +1,6 @@
+'use strict';
+(function(root){
+function validate({side,entry,bid,ask,stop,target,qty,fee,base,cash,risk,opening=true}){if(![entry,bid,ask,stop,target,qty,fee,base,cash,risk].every(Number.isFinite)||![1,-1].includes(side)||Math.min(entry,bid,ask,stop,target,qty,base)<=0||ask<bid||fee<0||risk<=0)throw Error('SL/TP hoặc báo giá không hợp lệ.');let exec=side===1?bid:ask;if(side*(exec-stop)<=0)throw Error('SL phải ở phía cắt lỗ so với giá khớp đóng hiện tại.');if((side===1&&target<=Math.max(entry,exec))||(side===-1&&target>=Math.min(entry,exec)))throw Error('TP phải ở phía có lợi so với Entry và giá đóng hiện tại.');let feeEntry=opening?entry*qty*fee:0,loss=Math.max(0,side*(entry-stop)*qty+feeEntry+stop*qty*fee),remaining=Math.max(0,cash-base*(1-risk/100));if(loss>remaining+1e-8)throw Error('Lỗ ước tính tại SL vượt ngân sách còn lại của phiên.');let profit=side*(target-entry)*qty-(entry+target)*qty*fee;if(profit<=0)throw Error('TP không đủ bù phí hai chiều.');return {stop,target,loss,profit};}
+function trigger(side,price,stop,target){if(side*(price-stop)<=0)return 'SL thủ công';if(side*(price-target)>=0)return 'TP thủ công';return null}
+root.NexoManual={validate,trigger};
+})(typeof window==='undefined'?globalThis:window);

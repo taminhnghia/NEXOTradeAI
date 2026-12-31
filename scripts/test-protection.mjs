@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import '../public/protection.js';
+const p=globalThis.NexoProtection;
+const s=p.size({base:100,cash:100,margin:10,lev:30,sl:.004,fee:.0006,risk:2,bid:100,ask:100.01});
+assert(s.margin>1&&s.margin<10);assert(s.margin*30*(.004+.0012+.0001)<=.500001);
+assert.equal(p.size({base:100,cash:98.01,margin:10,lev:30,sl:.004,fee:.0006,risk:2,bid:100,ask:100.01}).margin,0);
+assert.equal(p.size({base:100,cash:100,margin:10,lev:30,sl:.004,fee:.0006,risk:2,bid:100,ask:101}).margin,0);
+const e=(cycle,event,qty,pl,source='Bot')=>({session:1,cycle,event,qty,pl,source,ts:cycle});
+const l=[e(3,'Vào đợt 1',1,-.1),e(2,'Vào đợt 1',1,-.1),e(2,'Cắt lỗ',1,-.4),e(1,'Vào đợt 1',1,-.1),e(1,'TP1',.3,.2),e(1,'Cắt lỗ',.7,-.2),e(4,'Vào đợt 1',1,-.1,'Thủ công'),e(4,'Đóng thủ công',1,1,'Thủ công')];
+const bs=p.stats(l,1,'Bot');assert.equal(bs.closed,2);assert.equal(bs.streak,2);assert.equal(bs.wins,0);assert.equal(p.stats(l,1,'Thủ công').wins,1);
+const bars=Array.from({length:201},()=>({c:110}));const f=v=>Array(201).fill(v);const d={ema5:f(109),ema20:f(108),ema89:f(105),ema200:f(100),rsi12:f(60),hist:f(1),st:{dir:f(1)}};assert.equal(p.signal(bars,d).side,1);assert.equal(p.signal(bars.slice(0,200),d).side,0);d.hist=f(-1);assert.equal(p.signal(bars,d).side,0);d.hist=f(1);d.rsi12=f(80);assert.equal(p.signal(bars,d).side,0);
+console.log('Capital protection: sizing, spread, remaining risk, closed-cycle statistics, streak and signal guards PASS');
