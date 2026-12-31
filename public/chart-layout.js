@@ -78,7 +78,7 @@ $('fitScreen').onclick=()=>{if(state.fit)leaveFit();else state.fit=true;apply()}
 function updatePan(){offset=range(total,state.window,offset).offset;$('chartLive').textContent=offset>0?'Về hiện tại · '+offset:offset<0||yPan?'Về hiện tại':'Hiện tại';$('chartLive').disabled=!offset&&!yPan}function pan(v){offset=v;updatePan();notify()}function zoom(x,y){state.window=clamp(Math.round(x),20,200);state.yZoom=clamp(y,.25,8);updatePan();$('chartZoomValue').textContent=state.window+' nến';$('chartYValue').textContent=state.yZoom.toFixed(2)+'×';persist();notify()}
 $('chartYIn').onclick=()=>zoom(state.window,state.yZoom*1.2);$('chartYOut').onclick=()=>zoom(state.window,state.yZoom/1.2);
 const price=$('fChart');let axisDrag=null,holdTimer=null;
-function sendInspect(cv,e){window.dispatchEvent(new CustomEvent('nexo-inspect',{detail:{id:cv.id,x:e.clientX,y:e.clientY}}))}
+function sendInspect(cv,e){window.dispatchEvent(new CustomEvent('nexo-inspect',{detail:{id:cv.id,x:e.clientX,y:e.clientY,pointerType:e.pointerType}}))}
 function clearInspect(){window.dispatchEvent(new CustomEvent('nexo-inspect',{detail:null}))}
 function cancelHold(){clearTimeout(holdTimer);holdTimer=null}
 
