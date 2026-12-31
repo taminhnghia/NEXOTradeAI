@@ -10,3 +10,10 @@ assert.deepEqual(range(20,65,-10),{start:10,end:20,offset:-10});
 assert.deepEqual(range(0,65,-10),{start:0,end:0,offset:0});
 for(const shift of [-52,-30,-5,0,100]){const r=range(500,65,shift);assert.equal(r.end-r.start+Math.max(0,-r.offset),65);assert.ok(r.end<=500&&r.end>r.start);}
 console.log('Synchronized pan bounds PASS');
+
+const {fitHeight}=globalThis.NexoLayoutState;
+assert.equal(fitHeight(300,900,150,90,50),598);
+assert.equal(fitHeight(300,600,200,250,50),300);
+assert.equal(fitHeight(400,1080,180,100,40),748);
+assert.equal(fitHeight(300,NaN,150,90,50),300);
+console.log("Auto-fit height PASS");
