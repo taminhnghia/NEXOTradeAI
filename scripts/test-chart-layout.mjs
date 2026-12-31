@@ -4,5 +4,9 @@ const {range}=globalThis.NexoLayoutState;
 assert.deepEqual(range(500,65,100),{start:335,end:400,offset:100});
 assert.deepEqual(range(500,65,999),{start:0,end:65,offset:435});
 assert.deepEqual(range(20,65,10),{start:0,end:20,offset:0});
-assert.deepEqual(range(500,65,-5),{start:435,end:500,offset:0});
+assert.deepEqual(range(500,65,-5),{start:440,end:500,offset:-5});
+assert.deepEqual(range(500,65,-999),{start:487,end:500,offset:-52});
+assert.deepEqual(range(20,65,-10),{start:10,end:20,offset:-10});
+assert.deepEqual(range(0,65,-10),{start:0,end:0,offset:0});
+for(const shift of [-52,-30,-5,0,100]){const r=range(500,65,shift);assert.equal(r.end-r.start+Math.max(0,-r.offset),65);assert.ok(r.end<=500&&r.end>r.start);}
 console.log('Synchronized pan bounds PASS');
