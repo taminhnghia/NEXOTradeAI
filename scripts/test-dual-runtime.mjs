@@ -11,7 +11,7 @@ const legacy={base:100,cash:99.97,closed:0,wins:0,locked:false,targetHit:false,l
 let stored=JSON.stringify(legacy);const listeners=new Map(),saved=[];
 const context=vm.createContext({console,Date,Math,Number,URL,Event:class{},AbortSignal,document:{getElementById:id=>{assert.ok(nodes.has(id),'missing '+id);return nodes.get(id)},querySelectorAll:()=>[],createElement:()=>({style:{},textContent:''})},localStorage:{getItem:()=>stored,setItem:(_,v)=>{stored=v;saved.push(JSON.parse(v))}},fetch:()=>new Promise(()=>{}),setInterval:()=>0,requestAnimationFrame:()=>0,addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:()=>{},NexoNotify:{push(){}},NexoQuote:{symbol:'ZECUSDT',ts:now,p:100,b:99.99,a:100.01,mark:100,transport:'test'}});
 context.window=context;
-for(const f of ['margin-mode.js','portfolio.js','paper-execution.js','manual-protection.js','protection.js','edge-research.js','candle-inspector.js','futures.js'])vm.runInContext(fs.readFileSync(new URL('../public/'+f,import.meta.url),'utf8'),context,{filename:f});
+for(const f of ['margin-mode.js','portfolio.js','paper-execution.js','manual-protection.js','protection.js','edge-research.js','candle-inspector.js','price-axis.js','futures.js'])vm.runInContext(fs.readFileSync(new URL('../public/'+f,import.meta.url),'utf8'),context,{filename:f});
 assert.equal(nodes.get('fShort').disabled,false,'manual order available with existing BOT');
 assert.match(nodes.get('fPosBot').children[0].textContent,/USDT · ROE/,'position P/L and ROE display is rendered');
 assert.equal(nodes.get('fMode').disabled,false,'next position mode available');
