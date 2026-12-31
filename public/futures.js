@@ -116,7 +116,15 @@ function updateInspector(start,end,slots,plotWidth,rect){
  for(const [id,value] of Object.entries({ciOpen:fmt(bar.o),ciClose:fmt(bar.c),ciHigh:fmt(bar.h),ciLow:fmt(bar.l),ciChange:signed(m.change),ciPercent:signed(m.percent,'%'),ciRange:fmt(m.rangePercent)+'%',ciVolume:m.volume==null?'—':fmt(m.volume)+' '+pair.replace('USDT',''),ciTurnover:m.turnover==null?'—':fmt(m.turnover)+' USDT'}))set(id,value);
  for(const id of ['ciChange','ciPercent'])$(id).className=m.change>0?'good':m.change<0?'bad':'';
  tip.hidden=false;$('fChart').parentElement.classList.add('inspecting');
- const priceX=(selected-start+.5)*plotWidth/slots;tip.classList.toggle('on-right',priceX<plotWidth*.48);
+ const priceX=(selected-start+.5)*plotWidth/slots;
+ const wrap=$('fChart').parentElement,wr=wrap.getBoundingClientRect(),ox=rect.left-wr.left,oy=rect.top-wr.top;
+ const tw=tip.offsetWidth,th=tip.offsetHeight,gap=12;
+ const anchorX=ox+priceX,anchorY=oy+(source.id==='fChart'?y:rect.height*.35);
+ const maxX=Math.max(4,ox+plotWidth-tw-4),maxY=Math.max(4,oy+rect.height-th-4);
+ const left=anchorX+gap+tw<=ox+plotWidth?anchorX+gap:anchorX-gap-tw;
+ tip.classList.remove('on-right');tip.style.right='auto';
+ tip.style.left=Math.max(4,Math.min(maxX,left))+'px';
+ tip.style.top=Math.max(4,Math.min(maxY,anchorY-th/2))+'px';
  return {index:selected,priceX,priceY:source.id==='fChart'?y:null};
 }
 function crosshair(c,x,top,bottom){c.save();c.strokeStyle='#bacaddb0';c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(x,top);c.lineTo(x,bottom);c.stroke();c.restore()}
