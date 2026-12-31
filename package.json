@@ -1,12 +1,20 @@
 {
   "name": "nexotradeai",
-  "version": "5.8.4",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/test-candle-inspector.mjs && node scripts/test-chart-layout.mjs && node scripts/test-fibonacci.mjs && node scripts/test-manual-protection.mjs && node scripts/test-market-analysis.mjs && node scripts/test-protection.mjs && node scripts/test-margin-mode.mjs && node scripts/test-portfolio.mjs && node scripts/test-dual-runtime.mjs && node scripts/test-edge-research.mjs && node scripts/test-notification-navigation.mjs"
+    "test": "node scripts/test-candle-inspector.mjs && node scripts/test-chart-layout.mjs && node scripts/test-fibonacci.mjs && node scripts/test-manual-protection.mjs && node scripts/test-market-analysis.mjs && node scripts/test-protection.mjs && node scripts/test-margin-mode.mjs && node scripts/test-portfolio.mjs && node scripts/test-dual-runtime.mjs && node scripts/test-edge-research.mjs && node scripts/test-notification-navigation.mjs && node scripts/test-market-flow.mjs && node scripts/test-paper-cloud.mjs && node scripts/test-cvd.mjs && node scripts/test-paper-execution.mjs && node scripts/test-price-axis.mjs && node scripts/test-paper-runner.mjs && node scripts/test-paper-report.mjs",
+    "build": "esbuild src/cloud-client.js --bundle --minify --platform=browser --format=iife --outfile=public/cloud.bundle.js"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.2"
+    "@neon/auth": "0.10.1",
+    "@neondatabase/serverless": "^1.0.2",
+    "jose": "6.2.3",
+    "web-push": "3.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.15",
+    "esbuild": "0.28.2"
   }
 }
