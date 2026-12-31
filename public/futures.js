@@ -103,7 +103,7 @@ window.addEventListener('nexo-quote',e=>receive(e.detail));window.addEventListen
 let indicatorBars=null,indicatorData=null,indActive='all',inspectPointer=null,inspectRaf=0;
 const inspector=window.NexoCandleInspector,tip=$('candleInspector');
 function hideInspector(){tip.hidden=true;$('fChart').parentElement.classList.remove('inspecting')}
-function updateInspector(start,end,slots,plotWidth,rect){
+function updateInspector(start,end,slots,plotWidth,rect,Y,top,bottom){
  if(!inspectPointer||!inspector){hideInspector();return null}
  const source=$(inspectPointer.id),r=source?.getBoundingClientRect();
  if(!r?.width||!r.height){hideInspector();return null}
@@ -111,12 +111,16 @@ function updateInspector(start,end,slots,plotWidth,rect){
  const selected=inspector.indexAt(x,r.width-72,start,end,slots);
  if(selected==null||y<0||y>=r.height-(source.id==='fChart'?25:0)){hideInspector();return null}
  const bar=bars[selected],m=inspector.metrics(bar);if(!m){hideInspector();return null}
+ const priceX=(selected-start+.5)*plotWidth/slots;
+ const cross={index:selected,priceX,priceY:source.id==='fChart'?y:null};
+ const bodyTop=Math.min(Y(bar.o),Y(bar.c)),bodyBottom=bodyTop+Math.max(1,Math.abs(Y(bar.o)-Y(bar.c)));
+ if(source.id!=='fChart'||Math.abs(x-priceX)>Math.max(.5,plotWidth/slots*.31)||y<bodyTop||y>bodyBottom||y<top||y>bottom){hideInspector();return cross}
+
  const fmt=v=>Number.isFinite(v)?format(v):'—',signed=(v,suffix='')=>(v>0?'+':'')+fmt(v)+suffix;
  set('ciTime',new Date(bar.t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})+' ICT · '+frame+(historyOk?'':' · dữ liệu cũ'));
  for(const [id,value] of Object.entries({ciOpen:fmt(bar.o),ciClose:fmt(bar.c),ciHigh:fmt(bar.h),ciLow:fmt(bar.l),ciChange:signed(m.change),ciPercent:signed(m.percent,'%'),ciRange:fmt(m.rangePercent)+'%',ciVolume:m.volume==null?'—':fmt(m.volume)+' '+pair.replace('USDT',''),ciTurnover:m.turnover==null?'—':fmt(m.turnover)+' USDT'}))set(id,value);
  for(const id of ['ciChange','ciPercent'])$(id).className=m.change>0?'good':m.change<0?'bad':'';
  tip.hidden=false;$('fChart').parentElement.classList.add('inspecting');
- const priceX=(selected-start+.5)*plotWidth/slots;
  const wrap=$('fChart').parentElement,wr=wrap.getBoundingClientRect(),ox=rect.left-wr.left,oy=rect.top-wr.top;
  const tw=tip.offsetWidth,th=tip.offsetHeight,gap=12;
  const anchorX=ox+priceX,anchorY=oy+(source.id==='fChart'?y:rect.height*.35);
@@ -144,11 +148,12 @@ function draw(){
  $('chartInfoOverlay').classList.toggle('data-stale',!validHistory());const cv=$('fChart'),r=cv.getBoundingClientRect();if(!r.width||!r.height){hideInspector();return}const d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext('2d');c.scale(d,d);c.font='11px system-ui';
  if(!bars.length){hideInspector();set('fTrendAlert','Supertrend · đang đợi nến');set('fEmaValues','EMA 89 / 200: đang tải lịch sử');for(let id of ['fRsiValue','fMfiValue','fMacdValue','fVolValue'])set(id,'Chưa có dữ liệu thật');for(let id of ['fRsi','fMfi','fMacd','fVol']){let x=$(id),r=x.getBoundingClientRect();if(r.width){x.width=r.width;x.height=r.height}}c.fillStyle='#a6b5c2';c.textAlign='center';c.fillText('Đang chờ nến thật từ Bitget…',r.width/2,r.height/2);return}
  const viewport=window.NexoChartLayout?.setHistory(bars.length,bars.at(-1).t,ms())||{start:Math.max(0,bars.length-65),end:bars.length,offset:0}, {start,end,offset}=viewport,a=bars.slice(start,end),slots=a.length+Math.max(0,-offset),w=r.width-72,h=r.height-25,top=9,bottom=h-13,data=ind(),e5=data.ema5.slice(start,end),e20=data.ema20.slice(start,end),e89=data.ema89.slice(start,end),e200=data.ema200.slice(start,end),st=data.st.line.slice(start,end),q=offset<=0&&fresh()?quote:null,lines=[];
- const selected=updateInspector(start,end,slots,w,r);
+
  if(q)lines.push({v:q.p,color:'#70e3cf',name:'Giá'});
  if(offset<=0)for(const pos of active()){lines.push({v:pos.entry,color:'#7ab4ff',name:'Entry'},{v:pos.stop,color:'#ff909e',name:'SL'});if(pos.cfg.manualProtection)lines.push({v:pos.cfg.manualProtection.target,color:'#82d6a5',name:'TP'});else if(pos.stage<3)lines.push({v:pos.entry*(1+pos.side*pos.cfg.tp*[1,1.5,2][pos.stage]),color:'#82d6a5',name:'TP'+(pos.stage+1)})}
  $('fChartPosition').hidden=!any()||offset>0;
  let values=a.flatMap(x=>[x.l,x.h]).concat(e5,e20,e89,e200,st,lines.map(x=>x.v)).filter(Number.isFinite),lo=Math.min(...values),hi=Math.max(...values),pad=Math.max((hi-lo)*.08,hi*.0002,1e-8);lo-=pad;hi+=pad;const yz=window.NexoChartLayout?.getYZoom()||1;if(yz!==1){let autoCenter=(lo+hi)/2,center=yz>1?autoCenter+(a.at(-1).c-autoCenter)*(1-1/yz):autoCenter,half=(hi-lo)/2/yz;lo=center-half;hi=center+half}const yShift=(window.NexoChartLayout?.getYPan()||0)*(hi-lo);lo+=yShift;hi+=yShift;const Y=v=>top+(hi-v)/(hi-lo)*(bottom-top),dx=w/slots,axis=v=>v.toLocaleString('en-US',{maximumFractionDigits:v<1?6:v<100?3:2});c.textAlign='left';
+ const selected=updateInspector(start,end,slots,w,r,Y,top,bottom);
  for(let i=0;i<5;i++){let v=hi-(hi-lo)*i/4,y=Y(v);c.strokeStyle='#263745';c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#a6b5c2';c.fillText(axis(v),w+4,y+3)}
  c.save();c.beginPath();c.rect(0,top,w,bottom-top);c.clip();
  for(let [i,x] of a.entries()){let px=(i+.5)*dx;c.fillStyle=c.strokeStyle=x.c>=x.o?'#6be0c6':'#e12d48';c.beginPath();c.moveTo(px,Y(x.h));c.lineTo(px,Y(x.l));c.stroke();c.fillRect(px-dx*.31,Math.min(Y(x.o),Y(x.c)),Math.max(1,dx*.62),Math.max(1,Math.abs(Y(x.o)-Y(x.c))))}
