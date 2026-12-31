@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const docIds=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
-const nodes=new Map(docIds.map(id=>[id,{id,value:'',textContent:'',innerHTML:'',hidden:false,disabled:false,style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},dispatchEvent(){},getBoundingClientRect(){return {width:0,height:0}}}]));
+const nodes=new Map(docIds.map(id=>[id,{id,value:'',textContent:'',innerHTML:'',hidden:false,disabled:false,style:{},parentElement:{classList:{add(){},remove(){}}},classList:{toggle(){},add(){},remove(){}},addEventListener(){},dispatchEvent(){},getBoundingClientRect(){return {width:0,height:0}}}]));
 const vals={marketSymbol:'ZECUSDT',fFrame:'5m',fPair:'ZECUSDT',fMode:'isolated',fMargin:'5',fLev:'10',mMargin:'5',mLev:'10',fFee:'.06',fTp:'.5',fSl:'.4',fRisk:'2',fTarget:'5',fEarly:'12',fPeak:'15',fRecover:'5',fMaxHold:'0',fCapital:'100'};
 for(const [id,value] of Object.entries(vals))nodes.get(id).value=value;
 const now=Date.now(),cfg={margin:10,lev:5,fee:.0006,tp:.005,sl:.004,risk:2,target:5,early:12,peak:15,recover:5,maxHold:0,mode:'isolated'};
@@ -11,7 +11,7 @@ const legacy={base:100,cash:99.97,closed:0,wins:0,locked:false,targetHit:false,l
 let stored=JSON.stringify(legacy);
 const context=vm.createContext({console,Date,Math,Number,URL,Event:class{},AbortSignal,document:{getElementById:id=>{assert.ok(nodes.has(id),'missing '+id);return nodes.get(id)},querySelectorAll:()=>[]},localStorage:{getItem:()=>stored,setItem:(_,v)=>stored=v},fetch:()=>new Promise(()=>{}),setInterval:()=>0,requestAnimationFrame:()=>0,addEventListener:()=>{},dispatchEvent:()=>{},NexoNotify:{push(){}},NexoQuote:{symbol:'ZECUSDT',ts:now,p:100,b:99.99,a:100.01,mark:100,transport:'test'}});
 context.window=context;
-for(const f of ['margin-mode.js','portfolio.js','manual-protection.js','protection.js','edge-research.js','futures.js'])vm.runInContext(fs.readFileSync(new URL('../public/'+f,import.meta.url),'utf8'),context,{filename:f});
+for(const f of ['margin-mode.js','portfolio.js','manual-protection.js','protection.js','edge-research.js','candle-inspector.js','futures.js'])vm.runInContext(fs.readFileSync(new URL('../public/'+f,import.meta.url),'utf8'),context,{filename:f});
 assert.equal(nodes.get('fShort').disabled,false,'manual order available with existing BOT');
 assert.equal(nodes.get('fMode').disabled,false,'next position mode available');
 nodes.get('fMode').value='cross';nodes.get('fShort').onclick();
