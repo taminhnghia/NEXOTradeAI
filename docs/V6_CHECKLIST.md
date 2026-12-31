@@ -5,13 +5,13 @@ Status: isolated candidate. No real orders. Do not merge or enable Cloud on prod
 - Existing app uses Bitget public quotes and paper execution; target reached does not stop BOT; risk/stale-price/losing-streak stops remain.
 - Candidate: authenticated owner-scoped state (cash, current positions, journal), atomic exclusive 30-second lease, CAS revision, explicit import, safe read-only secondary device, recovery without automatic start. No automatic overwrite of device data. Closes/SL/TP are browser simulation; when the browser stops or lease expires, there is no continuing background enforcement.
 - Candidate requires isolated Neon branch, non-owner least-privilege runtime role, verified auth schema and actual two-device E2E before activation. RLS/CAS tested against local PostgreSQL (PGlite), not the actual Neon production database.
-- Pending: independent durable server paper runner (single fenced worker, idempotent orders, reconciliation on crash, durable checkpoints, retry/reconnect, mark freshness, actual funding history, safety scheduler). Never run browser and server engines concurrently. Provide transparent detailed no-entry reasons and live heartbeat/worker health.
+- Pending: independent durable server paper runner (single fenced worker, idempotent orders, reconciliation on crash, durable checkpoints, retry/reconnect, mark freshness, actual funding history, safety scheduler). Never run browser and server engines concurrently. Candidate also displays specific unmet EMA/price/Supertrend/MACD/RSI conditions and risk/cooldown wait reason within the existing panel. Server worker heartbeat remains pending.
 - A 24/7 claim requires independent server runtime and failure injection; an open tab is not 24/7.
 
 ## 02. Chart & market analysis
 - Production patch ece6fcb: all numeric axes right-aligned five pixels from the edge, keeping chart geometry.
 - Candidate: live Bitget public order book (20 levels each side, eight nearest visible in collapsible overlay near price axis); displayed size in base coin, notional bid/ask ratio, relative large level >=3x median. Order book liquidity is resting, can disappear, and is not an entry signal.
-- Candidate: latest 100 public fills within 120 seconds, buy/sell notional and sample delta, dedup and stale guard. **Continuous CVD is not yet implemented**; require gap-reconciled trade feed and explicit reset window. No synthetic market data.
+- Candidate: latest 100 public fills within 120 seconds, buy/sell notional and sample delta, dedup and stale guard. Candidate V6.0.1 also accumulates signed notional from real public taker-trade WebSocket updates in a single observed segment; duplicate IDs are rejected, conflicting data and disconnects reset the segment. CVD starts from zero on each reconnect or pair switch; not market-wide/day CVD, no historical gap reconstruction. Continuous cross-reconnect CVD still requires reconciled feed and known sequence integrity. No synthetic market data.
 - Candidate: per-position entry P/L+ROE labels; validate collision on narrow screens.
 
 ## 03. Interface and identity
