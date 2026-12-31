@@ -114,7 +114,7 @@ function updateInspector(start,end,slots,plotWidth,rect,Y,top,bottom){
  const priceX=(selected-start+.5)*plotWidth/slots;
  const cross={index:selected,priceX,priceY:source.id==='fChart'?y:null};
  const bodyTop=Math.min(Y(bar.o),Y(bar.c)),bodyBottom=bodyTop+Math.max(1,Math.abs(Y(bar.o)-Y(bar.c)));
- if(source.id!=='fChart'||Math.abs(x-priceX)>Math.max(.5,plotWidth/slots*.31)||y<bodyTop||y>bodyBottom||y<top||y>bottom){hideInspector();return cross}
+ if(source.id!=='fChart'||(inspectPointer.pointerType!=='touch'&&(Math.abs(x-priceX)>Math.max(.5,plotWidth/slots*.31)||y<bodyTop||y>bodyBottom))||y<top||y>bottom){hideInspector();return cross}
 
  const fmt=v=>Number.isFinite(v)?format(v):'—',signed=(v,suffix='')=>(v>0?'+':'')+fmt(v)+suffix;
  set('ciTime',new Date(bar.t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})+' ICT · '+frame+(historyOk?'':' · dữ liệu cũ'));
