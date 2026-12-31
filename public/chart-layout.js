@@ -21,11 +21,11 @@ const persist=()=>{try{localStorage.setItem('nexo-chart-layout-v1',JSON.stringif
 function fitEnabled(){return !state.wide&&(window.innerWidth>=1100||(window.innerWidth>=1001&&document.querySelector('.layout').classList.contains('sidebar-hidden')))}
 function setHeight(p,h){const value=Math.round(h)+'px';if(p.style.getPropertyValue('--pane-height')!==value)p.style.setProperty('--pane-height',value)}
 function fitPrice(){
- const active=state.fit&&fitEnabled();
+ const active=state.fit&&state.layout==='grid'&&fitEnabled();
  workspace.classList.toggle('fit-screen',active);
- grid.dataset.layout=active?'grid':state.layout;
+ grid.dataset.layout=state.layout;
  $('fitScreen').disabled=!fitEnabled();$('fitScreen').setAttribute('aria-pressed',String(active));
- $('layoutMode').value=active?'grid':state.layout;
+ $('layoutMode').value=state.layout;
  if(focus||resize)return;
  const pane=panes.price,chart=pane.querySelector('.chartwrap'),base=state.heights.price;
  if(active){
