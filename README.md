@@ -11,3 +11,6 @@ Neon schema is prepared only, not applied or connected. Do not add API keys or D
 Separate offline replay compares the current entry signal against a Fibonacci filter, using chronological segments, next-candle entry, fee and assumed slippage, and stop-first ambiguity. It is not an exact reproduction of the production BOT exit logic. No automatic strategy change.
 ## Verification
 Run `npm test` for calculation, risk and layout tests. Browser end-to-end interaction and Vercel deployment are not yet verified.
+
+## V6 candidate (paper only)
+See [V6 checklist](docs/V6_CHECKLIST.md) for the exact scope and acceptance gates. The candidate must not be enabled on production until Google + enforced MFA, actual Neon owner isolation and independent device tests are confirmed. Default remains local simulation; no real trading API is implemented.

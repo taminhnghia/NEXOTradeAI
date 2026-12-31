@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import '../public/trade-flow.js';
+import '../public/order-book.js';
+import '../public/paper-review.js';
+const t=1700000000000;
+const a={execId:'1',price:'100',size:'2',ts:String(t),side:'buy'};
+const b={execId:'2',price:'100',size:'1',ts:String(t-1000),side:'sell'};
+let x=NexoTradeFlow.aggregate([a,b,a,{...a,execId:'bad',ts:t-123000}],t);
+assert.equal(x.count,2);assert.equal(x.buy,200);assert.equal(x.sell,100);assert.equal(x.buyPct,200/3);assert.equal(NexoTradeFlow.aggregate([a],t+123000),null);
+let order=NexoOrderBook.parseDepth({ts:t,a:[[101,1],[102,10]],b:[[100,1],[99,1]]},t);assert.equal(order.bids[0].price,100);assert.equal(order.asks[0].price,101);assert.equal(order.large[0].price,102);assert.equal(NexoOrderBook.parseDepth({ts:t,a:[[99,1]],b:[[100,1]]},t),null);
+const review=NexoPaperReview.summarize({base:100,cash:97,closed:1,session:1,logs:[{session:1,ts:t,pl:-1,fee:1},{session:1,ts:t+1,pl:-2,fee:1}]});assert.equal(review.net,-3);assert.equal(review.realizedDrawdown,3);assert.equal(review.fees,2);assert.equal(review.days,1);
+console.log('Public fills dedup and staleness, real depth validation, large relative liquidity, paper metrics PASS');
