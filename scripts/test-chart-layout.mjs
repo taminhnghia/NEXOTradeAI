@@ -17,3 +17,15 @@ assert.equal(fitHeight(300,600,200,250,50),300);
 assert.equal(fitHeight(400,1080,180,100,40),748);
 assert.equal(fitHeight(300,NaN,150,90,50),300);
 console.log("Auto-fit height PASS");
+const {screenHeights}=globalThis.NexoLayoutState;
+assert.equal(normalize({}).fit,true);
+assert.equal(normalize({fit:false}).fit,false);
+for(const available of [480,600,740,900]){
+  const rows=[{open:true,chrome:48},{open:true,chrome:48}], h=screenHeights(available,44,rows);
+  assert.ok(h.price>=140&&h.indicator>=48&&h.indicator<=100);
+  assert.ok(h.price+2*h.indicator+44+96+8<=available);
+}
+const compact=screenHeights(600,44,[{open:false,chrome:26},{open:false,chrome:26}]);
+assert.deepEqual(compact,{price:496,indicator:0});
+assert.equal(screenHeights(600,44,[]).price,556);
+console.log('Desktop auto-fit allocation, collapsed rows and preference migration PASS');
