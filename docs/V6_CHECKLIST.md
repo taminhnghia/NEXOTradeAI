@@ -6,6 +6,7 @@ Status: isolated candidate. No real orders. Do not merge or enable Cloud on prod
 - Candidate: authenticated owner-scoped state (cash, current positions, journal), atomic exclusive 30-second lease, CAS revision, explicit import, safe read-only secondary device, recovery without automatic start. No automatic overwrite of device data. Closes/SL/TP are browser simulation; when the browser stops or lease expires, there is no continuing background enforcement.
 - Candidate requires isolated Neon branch, non-owner least-privilege runtime role, verified auth schema and actual two-device E2E before activation. RLS/CAS tested against local PostgreSQL (PGlite), not the actual Neon production database.
 - Pending: independent durable server paper runner (single fenced worker, idempotent orders, reconciliation on crash, durable checkpoints, retry/reconnect, mark freshness, actual funding history, safety scheduler). Never run browser and server engines concurrently. Candidate also displays specific unmet EMA/price/Supertrend/MACD/RSI conditions and risk/cooldown wait reason within the existing panel. Server worker heartbeat remains pending.
+- V6.0.2 extracts pure shared entry/exit arithmetic and existing position TP/SL, recovery, time limit, early exit, and trailing decisions into public/paper-execution.js; browser uses these rules. Partial TP checkpoints now record quantity and new stage/stop together. The same module can be imported by a future Node runner; it is not a running server worker. Tests include stopped-entry browser protection, both sides, three TP stages, and immutable decision inputs.
 - A 24/7 claim requires independent server runtime and failure injection; an open tab is not 24/7.
 
 ## 02. Chart & market analysis
@@ -26,6 +27,7 @@ Status: isolated candidate. No real orders. Do not merge or enable Cloud on prod
 ## 05. Audit and go-live
 - CI workflow on candidate branch runs npm ci, test, and build.
 - Candidate reports fees recorded, realized P/L, realized-cash drawdown, count and distinct days with events (not continuous days or full mark-to-market drawdown). Paper default UI leverage lowered from 30x to 3x **only for testing**, not a recommendation or a claim of safety; existing position configurations unchanged.
+- V6.0.2 adds bounded pure research calculations for weighted depth fills (reject missing, invalid or stale depth without fabricating liquidity) and signed funding cash changes from an explicitly supplied settled position value and rate. Browser paper execution still uses top-of-book quotes plus configured fees; depth fills and funding are **not** applied to live paper balances yet. Need audited historical settlement events, sizing/precision/rounding, idempotent funding ledger, and replay.
 - Funding, spread, slippage, maintenance-margin tiers, liquidation, fills/depth impact and exact parity with exchange require audited historical data and engine replay; do not invent values. Execute 30–60 days across regimes, measure net P/L, drawdown, consecutive losses, fees/funding and false signals. Kei independent review then TIM explicit approval. Real trading remains OFF; no automatic enablement.
 
 ## 06. Login and security
@@ -44,3 +46,13 @@ Status: isolated candidate. No real orders. Do not merge or enable Cloud on prod
 3. Configure preview environment, test login, real device access and logout, second device read-only, lease expiry, import, refresh, conflicts and stale network. Never set production NEXO_CLOUD_ENABLED until acceptance. For final Google/MFA, verify provider and revise identity path before launch.
 4. Set VAPID keys privately only if authorized. Test installed PWA iPhone with user consent. No cost or background runtime setup without plan/approval.
 5. Confirm CI, deployment SHA and actual browser behavior; retain rollback main. Start paper-only evidence period.
+
+## Code First — Services Last
+Complete and review adapters, schemas, server-only runtime, migration dry runs and tests before provisioning.
+Manual setup only after code acceptance (TIM + Bro):
+- Neon: confirm intended isolated test branch, backup and least-privilege role; apply reviewed migrations after approval.
+- Identity: choose and configure Google OAuth plus enforceable 2FA, register exact callback URLs and verified TIM owner identity. No weaker login path for final release.
+- Background worker: select an appropriate continuously running host, confirm free/paid limits before provisioning; disable browser mutations before enabling a worker.
+- Vercel: configure secret values in the test environment manually; keep production flags false; never paste secret values into chat or commit them.
+- Web Push: generate VAPID server-side, install PWA on iPhone, TIM grants notification consent, verify delivery and dedup on physical device.
+- Bitget: public data requires no private key in paper mode; do not create or connect trade credentials until separate live-trading acceptance and explicit owner approval. No withdrawal permission.
