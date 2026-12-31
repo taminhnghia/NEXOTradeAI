@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import '../public/portfolio.js';
+const P=globalThis.NexoPortfolio;
+const p=(source,side,mode,entry=100)=>({source,side,entry,qty:1,margin:10,stop:entry-side*2,cfg:{mode,fee:.001}});
+const a=p('Bot',1,'isolated'),b=p('Thủ công',-1,'cross');
+assert.equal(P.reserved([a,b]),20);assert.equal(P.unreal([a,b],105),0);assert.equal(P.free(100,[a,b],105),80);
+assert.equal(P.free(100,[a],95),85);
+assert.ok(P.riskReserve([a,b])>4);
+const pool=P.crossPool(100,[a,b],105);assert.equal(pool.collateral,90);assert.equal(pool.equity,85);
+const x=p('Bot',1,'cross'),y=p('Thủ công',-1,'cross');
+assert.equal(P.crossPool(100,[x,y],90).equity,100);
+assert.ok(!P.crossPool(100,[x,y],90).breached);
+assert.ok(P.crossPool(1,[x],95).breached);
+assert.ok(Math.abs(P.crossPool(10,[x],100).price-90/.995)<1e-9);
+console.log('Two-position margin reservation, risk reserve and pooled Cross liquidation PASS');
